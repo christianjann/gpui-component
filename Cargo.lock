@@ -2859,7 +2859,7 @@ dependencies = [
  "smallvec",
  "smol",
  "tracing",
- "tree-sitter",
+ "tree-sitter 0.25.8",
  "tree-sitter-bash",
  "tree-sitter-c",
  "tree-sitter-c-sharp",
@@ -2876,6 +2876,7 @@ dependencies = [
  "tree-sitter-javascript",
  "tree-sitter-jsdoc",
  "tree-sitter-json",
+ "tree-sitter-kdl",
  "tree-sitter-make",
  "tree-sitter-md",
  "tree-sitter-proto",
@@ -7758,6 +7759,16 @@ dependencies = [
 
 [[package]]
 name = "tree-sitter"
+version = "0.20.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e747b1f9b7b931ed39a548c1fae149101497de3c1fc8d9e18c62c1a66c683d3d"
+dependencies = [
+ "cc",
+ "regex",
+]
+
+[[package]]
+name = "tree-sitter"
 version = "0.25.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6d7b8994f367f16e6fa14b5aebbcb350de5d7cbea82dc5b00ae997dd71680dd2"
@@ -7931,6 +7942,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tree-sitter-kdl"
+version = "1.1.0"
+source = "git+https://github.com/christianjann/tree-sitter-kdl.git#151369dcd332ca7a1d075457ec241f5960af0766"
+dependencies = [
+ "cc",
+ "tree-sitter 0.20.10",
+ "tree-sitter-language",
+]
+
+[[package]]
 name = "tree-sitter-language"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7963,7 +7984,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ff190c235d2c0106d8d4c567e990f7776b80a2643b7d201a672cae308675424d"
 dependencies = [
  "cc",
- "tree-sitter",
+ "tree-sitter 0.25.8",
  "tree-sitter-language",
 ]
 

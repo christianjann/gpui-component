@@ -29,6 +29,7 @@ pub enum Language {
     Java,
     JavaScript,
     JsDoc,
+    Kdl,
     Make,
     Markdown,
     MarkdownInline,
@@ -81,6 +82,7 @@ impl Language {
             Self::JavaScript => "javascript",
             Self::JsDoc => "jsdoc",
             Self::Json => "json",
+            Self::Kdl => "kdl",
             Self::Make => "make",
             Self::Markdown => "markdown",
             Self::MarkdownInline => "markdown_inline",
@@ -123,6 +125,7 @@ impl Language {
             "javascript" | "js" => Self::JavaScript,
             "jsdoc" => Self::JsDoc,
             "json" | "jsonc" => Self::Json,
+            "kdl" => Self::Kdl,
             "make" | "makefile" => Self::Make,
             "markdown" | "md" | "mdx" => Self::Markdown,
             "markdown_inline" | "markdown-inline" => Self::MarkdownInline,
@@ -356,6 +359,12 @@ impl Language {
                 tree_sitter_embedded_template::INJECTIONS_EJS_QUERY,
                 "",
             ),
+            Self::Kdl => (
+                tree_sitter_kdl::LANGUAGE,
+                tree_sitter_kdl::HIGHLIGHTS_QUERY,
+                "",
+                "",
+            ),
         };
 
         let language = tree_sitter::Language::new(language);
@@ -396,5 +405,6 @@ mod tests {
         assert_eq!(Language::Elixir.name(), "elixir");
         assert_eq!(Language::Erb.name(), "erb");
         assert_eq!(Language::Ejs.name(), "ejs");
+        assert_eq!(Language::Kdl.name(), "kdl");
     }
 }
