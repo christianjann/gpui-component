@@ -829,6 +829,22 @@ impl InputState {
         });
     }
 
+    /// Set the selection range in byte offsets.
+    ///
+    /// This will select the text from start to end byte offset, scroll to center the start, and notify the UI.
+    pub fn set_selection_range(
+        &mut self,
+        start: usize,
+        end: usize,
+        cx: &mut Context<Self>,
+    ) {
+        let start = start.clamp(0, self.text.len());
+        let end = end.clamp(0, self.text.len());
+        self.selected_range = (start..end).into();
+        self.scroll_to_center(start, cx);
+        cx.notify();
+    }
+
     pub(super) fn select_left(&mut self, _: &SelectLeft, _: &mut Window, cx: &mut Context<Self>) {
         self.select_to(self.previous_boundary(self.cursor()), cx);
     }
@@ -1410,6 +1426,60 @@ impl InputState {
             scroll_offset.y = scroll_offset.y.max(was_offset.y);
         } else if direction == Some(MoveDirection::Down) {
             scroll_offset.y = scroll_offset.y.min(was_offset.y);
+        }
+
+        scroll_offset.x = scroll_offset.x.min(px(0.));
+        scroll_offset.y = scroll_offset.y.min(px(0.));
+        self.deferred_scroll_offset = Some(scroll_offset);
+        cx.notify();
+    }
+
+    /// Scroll to center the given offset in the viewport.
+    pub(crate) fn scroll_to_center(
+        &mut self,
+        offset: usize,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(last_layout) = self.last_layout.as_ref() else {
+            return;
+        };
+        let Some(bounds) = self.last_bounds.as_ref() else {
+            return;
+        };
+
+        let mut scroll_offset = self.scroll_handle.offset();
+        let line_height = last_layout.line_height;
+
+        let point = self.text.offset_to_point(offset);
+        let row = point.row;
+
+        let mut row_offset_y = px(0.);
+        for (ix, wrap_line) in self.text_wrapper.lines.iter().enumerate() {
+            if ix == row {
+                break;
+            }
+            row_offset_y += wrap_line.height(line_height);
+        }
+
+        // Center vertically
+        scroll_offset.y = -(row_offset_y - bounds.size.height / 2.0);
+
+        if let Some(line) = last_layout
+            .lines
+            .get(row.saturating_sub(last_layout.visible_range.start))
+        {
+            if let Some(pos) = line.position_for_index(point.column, line_height) {
+                let bounds_width = bounds.size.width - last_layout.line_number_width;
+                let col_offset_x = pos.x;
+                row_offset_y += pos.y;
+
+                // Center horizontally
+                let safe_x_min = (-self.scroll_size.width + bounds_width).min(px(0.));
+                scroll_offset.x = -(col_offset_x - bounds_width / 2.0).clamp(safe_x_min, px(0.));
+
+                // Adjust vertical for sub-line position
+                scroll_offset.y += -pos.y;
+            }
         }
 
         scroll_offset.x = scroll_offset.x.min(px(0.));
